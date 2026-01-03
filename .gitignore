@@ -1,0 +1,19 @@
+# --- General & System ---
+.DS_Store                # Mac system files
+.env                     # CRITICAL: Contains API keys and passwords
+*.log                    # Server logs
+
+# --- Docker ---
+docker-compose.override.yml  # Local overrides you don't want on the cloud
+
+# --- WordPress (Store) ---
+# We usually commit themes and plugins, but NOT media uploads or cache
+store/wp-content/uploads/
+store/wp-content/cache/
+store/wp-content/upgrade/
+store/wp-content/backups/
+
+# --- Python / AI Agent (Future Proofing) ---
+agent/venv/              # Your local Python virtual environment
+agent/__pycache__/       # Compiled Python files
+agent/*.pyc
