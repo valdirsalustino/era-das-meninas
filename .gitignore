@@ -6,12 +6,12 @@
 # --- Docker ---
 docker-compose.override.yml  # Local overrides you don't want on the cloud
 
-# --- WordPress (Store) ---
-# We usually commit themes and plugins, but NOT media uploads or cache
-store/wp-content/uploads/
-store/wp-content/cache/
-store/wp-content/upgrade/
-store/wp-content/backups/
+# --- Volumes & Backups ---
+db_data/
+npm_db_data/
+proxy_data/
+wp-content/
+backups/
 
 # --- Python / AI Agent (Future Proofing) ---
 agent/venv/              # Your local Python virtual environment

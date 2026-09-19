@@ -1,0 +1,77 @@
+services:
+  # Nginx Proxy Manager (Reverse Proxy)
+  proxy:
+    image: 'jc21/nginx-proxy-manager:latest'
+    container_name: proxy
+    restart: unless-stopped
+    ports:
+      # Only ports 80 and 443 are exposed externally
+      - '80:80'
+      - '443:443'
+      # Admin port bound only to localhost for security (access via SSH tunnel)
+      - '127.0.0.1:81:81'
+    environment:
+      DB_MYSQL_HOST: "npm_db"
+      DB_MYSQL_PORT: 3306
+      DB_MYSQL_USER: "npm"
+      DB_MYSQL_PASSWORD: "${NPM_DB_PASSWORD}"
+      DB_MYSQL_NAME: "npm"
+    volumes:
+      - ./proxy_data/data:/data
+      - ./proxy_data/letsencrypt:/etc/letsencrypt
+    networks:
+      - proxy-network
+
+  # Database for Nginx Proxy Manager
+  npm_db:
+    image: 'mariadb:10.11'
+    container_name: npm_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: "${NPM_DB_ROOT_PASSWORD}"
+      MYSQL_DATABASE: 'npm'
+      MYSQL_USER: 'npm'
+      MYSQL_PASSWORD: "${NPM_DB_PASSWORD}"
+    volumes:
+      - ./npm_db_data:/var/lib/mysql
+    networks:
+      - proxy-network
+
+  # WooCommerce / WordPress Database
+  db:
+    image: mariadb:10.11
+    container_name: wp_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ./db_data:/var/lib/mysql
+    networks:
+      - wp-internal
+
+  # WordPress (WooCommerce will be installed here)
+  wordpress:
+    image: wordpress:latest
+    container_name: wordpress
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_USER: ${DB_USER}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+      WORDPRESS_DB_NAME: ${DB_NAME}
+    volumes:
+      - ./wp-content:/var/www/html/wp-content
+    networks:
+      - proxy-network
+      - wp-internal
+
+networks:
+  proxy-network:
+    name: proxy-network
+  wp-internal:
+    name: wp-internal
